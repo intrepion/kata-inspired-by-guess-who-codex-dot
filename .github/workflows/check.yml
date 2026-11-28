@@ -10,6 +10,10 @@ jobs:
       - uses: actions/setup-node@v4.4.0
         with:
           node-version: '24'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: git diff --exit-code -- engine.js game.js portraits.js
       - run: npm run check
       - run: npm test
       - run: python3 tests/static_check.py
@@ -26,8 +30,8 @@ jobs:
           from pathlib import Path
           from html import unescape
           text=unescape(Path('/tmp/lantern-browser.html').read_text())
-          assert 'COMPLETE · 7 groups · 39 assertions passed' in text, text[:10000]
-          assert 'FAIL ·' not in text, text[:10000]
+          assert 'COMPLETE Â· 7 groups Â· 39 assertions passed' in text, text[:10000]
+          assert 'FAIL Â·' not in text, text[:10000]
           print('PASS: 7 browser groups, 39 assertions')
           PY
       - run: git diff --check
