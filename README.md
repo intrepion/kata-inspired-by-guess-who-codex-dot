@@ -48,3 +48,7 @@ MIT licensed. `.gitignore` includes complete official GitHub `main` Global/Linux
 ## Arcade metadata
 
 See [docs/arcade-metadata.md](docs/arcade-metadata.md) for the game-owned manifest and screenshot provenance.
+
+## TypeScript source
+
+Run `npm ci`, `npm run typecheck`, `npm run build`, and `npm test` when changing the rules or browser code. Commit emitted `engine.js`, `game.js`, and `portraits.js` with their TypeScript sources; the static Pages entry uses those files directly.
