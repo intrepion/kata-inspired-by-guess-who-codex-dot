@@ -30,8 +30,8 @@ jobs:
           from pathlib import Path
           from html import unescape
           text=unescape(Path('/tmp/lantern-browser.html').read_text())
-          assert 'COMPLETE Â· 7 groups Â· 39 assertions passed' in text, text[:10000]
-          assert 'FAIL Â·' not in text, text[:10000]
+          assert 'COMPLETE · 7 groups · 39 assertions passed' in text, text[:10000]
+          assert 'FAIL ·' not in text, text[:10000]
           print('PASS: 7 browser groups, 39 assertions')
           PY
       - run: git diff --check
