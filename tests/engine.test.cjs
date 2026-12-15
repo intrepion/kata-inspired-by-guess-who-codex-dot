@@ -11,3 +11,17 @@ test('AI decisions use only evidence; identical knowledge gives identical action
 for(const secret of E.ids())test(`fair AI identifies ${E.people[secret].name} using truthful answers`,()=>{let candidates=E.ids(),asked=[];for(let turn=0;turn<10;turn++){const a=E.chooseAction({candidates,asked});if(a.type==='guess'){assert.equal(a.id,secret);return;}assert.ok(!asked.includes(a.qid));const q=E.questions.find(q=>q.id===a.qid),old=candidates.length;asked.push(a.qid);candidates=E.narrow(candidates,a.qid,q.test(E.people[secret]));assert.ok(candidates.includes(secret));assert.ok(candidates.length<old);}assert.fail('AI failed to terminate');});
 test('576 complete matches: all secret pairs, truthful evidence, alternating turns, terminal winner',()=>{for(const own of E.ids())for(const rival of E.ids()){const m=E.createMatch(own,{random:()=> (rival+.1)/24});let candidates=E.ids(),asked=[];for(let t=0;t<15&&m.view().phase!=='over';t++){const a=E.chooseAction({candidates,asked});if(a.type==='guess')m.guess(a.id);else{assert.equal(m.ask(a.qid),true);const answer=m.view().evidence.at(-1).answer;assert.equal(answer,E.questions.find(q=>q.id===a.qid).test(E.people[rival]));asked.push(a.qid);candidates=E.narrow(candidates,a.qid,answer);m.computerTurn();}}assert.equal(m.view().phase,'over');assert.ok(['player','computer'].includes(m.view().winner));}});
 test('AI wins when player spends turns on weak questions and computer starts',()=>{for(const own of E.ids()){const m=E.createMatch(own,{computerStarts:true,random:()=>0});m.computerTurn();for(const q of E.questions){if(m.view().phase==='over')break;m.ask(q.id);m.computerTurn();}assert.equal(m.view().winner,'computer');}});
+
+test('clue filtering requires valid questions and Boolean answers',()=>{
+ assert.throws(()=>E.narrow([0,1],'missing',true),/Invalid answer/);
+ assert.throws(()=>E.narrow([0,1],'hat','yes'),/Invalid answer/);
+ assert.throws(()=>E.chooseAction({candidates:[],asked:[]}),/No candidates/);
+ assert.deepEqual(E.chooseAction({candidates:[5,9],asked:E.questions.map(q=>q.id)}),{type:'guess',id:5});
+});
+
+test('invalid guess IDs leave the board and evidence unchanged',()=>{
+ const match=E.createMatch(4,{random:()=>0});
+ const before=match.view();
+ for(const value of [-1,24,0.25])assert.equal(match.guess(value),false);
+ assert.deepEqual(match.view(),before);
+});
